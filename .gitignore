@@ -1,0 +1,22 @@
+# Personal state and test runs
+Data/
+mealcheck/
+*.tmp
+*.log
+
+# Local builds, caches and editor state
+*.exe
+*.pdb
+*.zip
+node_modules/
+__pycache__/
+.vs/
+.vscode/
+Thumbs.db
+desktop.ini
+
+# Generated previews are curated in images/
+src/Mochi*.png
+src/Mochi*.webp
+src/Mochi*.gif
+src/sample.png
