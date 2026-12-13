@@ -30,7 +30,6 @@ internal sealed partial class Pet : Layer
     private bool right,resting,stationary,held,dragging,playing;
     private Point down,anchor;
     private Rectangle area;
-    private double tossTime,ballOrigin,ballTarget,playUntil;
     private DateTime nextMealCheck;
     private DateTime prompted=DateTime.MinValue;
     private DateTime nextReminder;
@@ -82,16 +81,12 @@ internal sealed partial class Pet : Layer
         Add("How to play",ShowHelp);
         menu.Items.Add(new ToolStripSeparator());
         Add("Exit Mochi",Close);
-        menu.Opening+=delegate { chatter.Hide(); RefreshMenu(); };
+        menu.Opening+=delegate { PutDownYarn(); chatter.Hide(); RefreshMenu(); };
         tray.ContextMenuStrip=menu;
         tray.MouseClick+=delegate(object sender,MouseEventArgs e) {
             if(e.Button==MouseButtons.Left) BringBack();
         };
-        ball.Text="Mochi's yarn";
-        ball.MouseDown+=delegate(object sender,MouseEventArgs e){
-            if(e.Button==MouseButtons.Left) Toss();
-            if(e.Button==MouseButtons.Right) menu.Show(Cursor.Position);
-        };
+        ConnectYarn();
         timer.Tick+=delegate { TickPet(); };
         startTime=Now;
         until=Now+2.1;
@@ -144,7 +139,7 @@ internal sealed partial class Pet : Layer
     }
     private void ShowHelp()
     {
-        MessageBox.Show("Tap Mochi’s head, paw or tail. Stroke her head for a purr. Drag farther to move her. Tap to wake her.\n\nUse the mouse wheel for little steps. Right-click for coats, climbing or jumping. Stay here pauses travel.\n\nClick “Play with me?” to chase yarn. Click the ball or Mochi to toss it again.\n\nFeed her once per meal from 9 am, 2 pm and 8 pm. Click the bowl, the bubble or the feed item in the menu. Feeding schedule also offers a single 1 pm meal.\n\nClick the cat near the clock to bring Mochi back. Right-click to exit.",
+        MessageBox.Show("Tap Mochi’s head, paw or tail. Stroke her head for a purr. Drag farther to move her. Tap to wake her.\n\nUse the mouse wheel for little steps. Right-click for coats, climbing or jumping. Stay here pauses travel.\n\nChoose Play with yarn. Hold and drag the pink ball anywhere. Mochi chases it until you let go, then catches it. A quick click on the ball or Mochi tosses it.\n\nFeed her once per meal from 9 am, 2 pm and 8 pm. Click the bowl, the bubble or the feed item in the menu. Feeding schedule also offers a single 1 pm meal.\n\nClick the cat near the clock to bring Mochi back. Right-click to exit.",
             "Mochi  |  How to play",MessageBoxButtons.OK,MessageBoxIcon.Information);
     }
     protected override void OnShown(EventArgs e)
@@ -338,59 +333,11 @@ internal sealed partial class Pet : Layer
             int roll=random.Next(10);
             if(roll<2) Act("curl",.56);
             else if(!stationary && roll<9) Roam();
-            else Act(roll%2==0?"wave":"play",1.8);
+            else if(roll%2==0) Act("wave",1.8);
+            else OfferYarn(true);
             return;
         }
         Act("idle",random.Next(3,8));
-    }
-    private void StartGame()
-    {
-        CancelTravel();
-        chatter.Hide();
-        if(playing){ EndGame();Act("idle",3);return; }
-        if(!Visible) BringBack();
-        resting=false;
-        playing=true;
-        int diameter=Width/7;
-        ball.Size=new Size(diameter,diameter);
-        ball.Location=new Point(Left+Width/2,Bottom-diameter-Height/9);
-        ball.Show();
-        ball.PaintFrame(art.Frame("ball",0),false);
-        Toss();
-        Say("Catch it!",2);
-    }
-    private void EndGame()
-    {
-        if(!playing)return;
-        playing=false;
-        ball.Hide();
-        Act("heart",1.5);
-    }
-    private void Toss()
-    {
-        Noise("bell",1.2);
-        ballOrigin=ball.Left;
-        travel=Left;
-        right=ballOrigin < area.Left+area.Width/2;
-        double stride=Width*(1.55+random.NextDouble()*1.25);
-        double target=ballOrigin+(right?stride:-stride);
-        ballTarget=Math.Max(area.Left+Width/2,Math.Min(target,area.Right-Width/2));
-        right=ballTarget>ballOrigin;
-        tossTime=Now;
-        playUntil=Now+8;
-        Act("walk",9);
-    }
-    private void GameStep(double dt)
-    {
-        if(Now>=playUntil){EndGame();return;}
-        double fraction=Math.Min(1,(Now-tossTime)/1.25);
-        double bounce=Math.Abs(Math.Sin(fraction*3*Math.PI))*(1-fraction);
-        int floor=Bottom-ball.Height-Height/9;
-        int bx=(int)Math.Round(ballOrigin+(ballTarget-ballOrigin)*(1-Math.Pow(1-fraction,2)));
-        ball.Location=new Point(bx,Math.Max(area.Top,floor-(int)(bounce*Height*.87)));
-        int destination=Clamp(new Point((int)(ballTarget+ball.Width*.5-Width*(right ? .72 : .28)),Top),area).X;
-        MoveToward(destination,Width*1.15,dt);
-        if(fraction>=1 && Math.Abs(Left-destination)<2 && pose=="walk") Act("wave",7);
     }
     private void TickPet()
     {
@@ -422,6 +369,8 @@ internal sealed partial class Pet : Layer
     {
         timer.Stop();
         timer.Dispose();
+        playing=false;
+        if(ball.Capture)ball.Capture=false;
         EndActivities();
         art.Dispose();
         ball.Dispose();

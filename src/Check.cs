@@ -60,6 +60,92 @@ static class Check
         Point p=cat.PointToScreen(new Point(x,y));
         Call("ProcessTouch",7u,2u,p);Call("ProcessTouch",7u,4u,p);
     }
+    static bool Yarn(string mode){return Read("yarnMode").ToString()==mode;}
+    static Point Center(Control window){
+        return new Point(window.Left+window.Width/2,window.Top+window.Height/2);
+    }
+    static double DistanceToYarn(Layer ball){
+        var pet=Center(cat);
+        var yarn=Center(ball);
+        double dx=pet.X-yarn.X,dy=pet.Y-yarn.Y;
+        return dx*dx+dy*dy;
+    }
+    // Exercise the actual ball event handlers without moving the system pointer.
+    static void YarnMouse(Layer ball,string method,Point screen){
+        Point p=ball.PointToClient(screen);
+        var mouse=new MouseEventArgs(MouseButtons.Left,1,p.X,p.Y,0);
+        typeof(Layer).GetMethod(method,Private).Invoke(ball,new object[]{mouse});
+    }
+    static void FinishReturn(Layer ball){
+        Confirm((bool)Read("playing") && Yarn("Returning") && !ball.Capture,"Released yarn starts returning");
+        for(int i=0;i<200 && (bool)Read("playing");i++) Call("GameStep",.05d);
+        Confirm(!(bool)Read("playing") && !ball.Visible && !ball.Capture && Pose("heart"),
+            "Returning yarn ends play with a heart");
+    }
+    static void CheckYarn(ToolStripItem play){
+        var ball=(Layer)Read("ball");
+        var area=(Rectangle)Read("area");
+        play.PerformClick();
+        var start=Center(ball);
+        Call("GameStep",.05d);
+        Confirm((bool)Read("playing") && Yarn("Waiting") && ball.Visible && Center(ball)==start,
+            "Yarn waits for the first touch");
+        Call("GrabYarn",start);
+        Call("ReleaseYarn",start);
+        Confirm(Yarn("Tossed") && (bool)Read("playing") && !ball.Capture,"Quick tap tosses the yarn");
+        Set("tossTime",(double)Read("tossTime")-.4d);
+        Call("GameStep",.05d);
+        var corner=new Point(area.Left+1,area.Top+1);
+        YarnMouse(ball,"OnMouseDown",Center(ball));
+        YarnMouse(ball,"OnMouseMove",corner);
+        Set("playUntil",-1d);
+        for(int i=0;i<240;i++)Call("GameStep",.05d);
+        Confirm(Yarn("Held") && ball.Capture && ball.Bounds.Contains(corner) &&
+            area.Contains(ball.Bounds) && area.Contains(cat.Bounds),"Pick up moving yarn and hold at a screen corner");
+        YarnMouse(ball,"OnMouseUp",corner);
+        FinishReturn(ball);
+
+        play.PerformClick();
+        start=Center(ball);
+        Call("GrabYarn",start);
+        Confirm(Yarn("Held") && ball.Capture,"Press captures the yarn");
+        Set("grabTime",(double)Read("grabTime")-1d);
+        Set("playUntil",-1d);
+        Call("GameStep",.05d);
+        Confirm((bool)Read("playing") && Yarn("Held") && ball.Visible && Center(ball)==start,
+            "Holding still keeps the yarn past the game timeout");
+        Call("ReleaseYarn",start);
+        FinishReturn(ball);
+
+        play.PerformClick();
+        start=Center(ball);
+        // Use synthetic screen coordinates on the far side of the current monitor.
+        int x=Center(cat).X<area.Left+area.Width/2 ? area.Right-ball.Width : area.Left+ball.Width;
+        var target=new Point(x,area.Top+area.Height/3);
+        Call("GrabYarn",start);
+        Call("DragYarn",target);
+        Confirm(Yarn("Held") && ball.Bounds.Contains(target) && Center(ball).X!=start.X && Center(ball).Y!=start.Y,
+            "Dragging moves the yarn immediately on both axes");
+        var distance=DistanceToYarn(ball);
+        for(int i=0;i<12;i++) Call("GameStep",.05d);
+        Confirm(Yarn("Held") && ball.Bounds.Contains(target) && DistanceToYarn(ball)<distance,
+            "Mochi follows the held yarn");
+        Call("ReleaseYarn",target);
+        FinishReturn(ball);
+
+        play.PerformClick();
+        Call("GrabYarn",Center(ball));
+        Confirm(Yarn("Held") && ball.Capture,"Yarn captured before interruption");
+        ball.Capture=false;
+        Confirm(!Yarn("Held") && !ball.Capture,"Losing mouse capture releases the yarn");
+        if((bool)Read("playing")) Call("EndGame");
+        play.PerformClick();
+        Call("GrabYarn",Center(ball));
+        Confirm(Yarn("Held"),"Yarn can be grabbed again");
+        Call("EndGame");
+        Confirm(!Yarn("Held") && !(bool)Read("playing") && !ball.Visible && !ball.Capture,
+            "Ending play while holding yarn releases capture");
+    }
     [STAThread]
     static int Main()
     {
@@ -208,6 +294,7 @@ static class Check
                 Confirm(Pose("walk"),"Toss");
                 Call("EndGame");
                 Confirm(!(bool)Read("playing") && !((Form)Read("ball")).Visible,"End game");
+                CheckYarn(menu.Items[0]);
                 var e=new MouseEventArgs(MouseButtons.Left,1,20,20,0);
                 Call("OnMouseDown",e);
                 typeof(Pet).GetField("down",Private).SetValue(cat,new Point(Cursor.Position.X+33,Cursor.Position.Y+24));

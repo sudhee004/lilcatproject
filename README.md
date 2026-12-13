@@ -39,7 +39,7 @@ Mochi starts as an **orange tabby**. Right-click her and choose **Coat → Black
 | --- | --- |
 | Stroke her forehead back and forth or hold a click there | Closes her eyes and purrs |
 | Tap her chest or tail | Meows or spins around |
-| Tap a front paw, then click **Play with me?** | Chases yarn. Tap the ball or Mochi to toss it again |
+| Tap a front paw, then click **Play with me?** | Offers a pink yarn ball you can pick up |
 | Drag her across the desktop | Moves with you, including between monitors |
 | Scroll the mouse wheel | Climbs up or hops down imaginary steps |
 | Choose **Take a nap**, then tap her later | Curls up, wakes and stretches |
@@ -50,6 +50,14 @@ On a touchscreen, use a finger for taps and strokes. With a mouse or touchpad, m
 Right-click Mochi for **Climb window**, **Jump down**, **Turn around**, and three sizes. **Stay here** pauses roaming and scroll reactions. **Follow scrolling** controls wheel reactions separately. Some touchpads, full-screen windows and protected apps may limit these effects.
 
 Turn **Cat sounds** or **Speech bubbles** on or off independently. **Read aloud** is optional and uses an installed Windows voice. Menu choices last for the session.
+
+### Play with yarn
+
+1. Right-click Mochi and choose **Play with yarn**. The pink ball appears beside her paws. You can also grab it when she brings it out on her own.
+2. **Hold the left mouse button on the ball and drag it** up, down or sideways. On a touchpad, press and drag. She chases it and keeps batting at it if you hold it still. There’s no time limit while you hold the ball.
+3. **Let go**. Mochi catches the ball, shows a heart and goes back to her usual routine.
+
+A quick click on the ball or Mochi tosses the yarn instead. You can grab it again during the toss, or right-click and choose **Stop playing**.
 
 ## Feeding times
 
@@ -85,6 +93,7 @@ The tests use a separate meal folder and mute the test kitten. They cover both c
 | --- | --- |
 | [Mochi.cs](src/Mochi.cs), [Activities.cs](src/Activities.cs) | Main window, menus, reactions and greetings. Edit “Sudheesh” here to personalize the greeting |
 | [Input.cs](src/Input.cs), [Motion.cs](src/Motion.cs) | Touch, pointer strokes, wheel steps and window edges |
+| [Yarn.cs](src/Yarn.cs) | Picking up the yarn, chasing, tossing and catching |
 | [Layer.cs](src/Layer.cs), [Chatter.cs](src/Chatter.cs) | Transparent frames and speech bubbles |
 | [Meal.cs](src/Meal.cs), [Sounds.cs](src/Sounds.cs) | Daily meal and local audio |
 | [render.cjs](src/render.cjs), [tabby.cjs](src/tabby.cjs) | 3D geometry, fur, shading and animation |

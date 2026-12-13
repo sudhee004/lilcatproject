@@ -8,7 +8,7 @@ try {
         '/resource:kitten3d.dat,art.dat', '/resource:tabby.dat,tabby.dat',
         '/resource:bell.wav', '/resource:meow.wav', '/resource:mew.wav', '/resource:purr.wav',
         '/r:System.Drawing.dll','/r:System.Windows.Forms.dll', "/r:$framework\WPF\System.Speech.dll",
-        'Layer.cs','Meal.cs','Mochi.cs','Motion.cs','Chatter.cs','Input.cs','Activities.cs','Sounds.cs')
+        'Layer.cs','Meal.cs','Mochi.cs','Motion.cs','Chatter.cs','Input.cs','Activities.cs','Sounds.cs','Yarn.cs')
     if($Test) {
         & $compiler /target:exe /main:Check /out:Check.exe @common Check.cs
         if($LASTEXITCODE -ne 0){ throw 'Test compile error' }
